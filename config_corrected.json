@@ -1,0 +1,50 @@
+{
+  "tables": [
+    {
+      "target_table": "FAIT_APUB_PRESTATION_ANALYTIQUE",
+      "snowflake_table": "sispub_fait_apub_prestation_analytique",
+      "delta": true,
+      "partitioned": true,
+      "queries": {
+        "init": "SELECT Id_prestation_analytique, Id_prestation_commerciale, Id_exploitation, Id_tiers_facture, Id_tiers_payeur, Id_annonceur, Id_apporteur_affaire, Id_collaborateur, Id_centre_affectation, Id_etape_facturation, Id_etat_prestation, Id_societe, Id_offre, Id_panier, Id_portefeuille, Id_rythme_facturation, Id_zone_couverture_commerciale, Id_tva, Id_condition_achat, Id_contenu, Code_operation_commerciale, Compte_vente, Numero_panier, Numero_facture, Reference, Date_facturation, Date_debut_diffusion, Date_fin_diffusion, Date_commande_jour, CONVERT(varchar(10), GETDATE(), 23) as dt_maj_dl, Montant_brut, Montant_hors_taxe, Montant_tarif, Montant_achat, Quantite_vendue, Flag_motif_attente, Flag_regularisation FROM FAIT_APUB_PRESTATION_ANALYTIQUE WHERE Id_societe IN ('B', 'U')",
+        "delta": "SELECT presta.Id_prestation_analytique, presta.Id_prestation_commerciale, presta.Id_exploitation, presta.Id_tiers_facture, presta.Id_tiers_payeur, presta.Id_annonceur, presta.Id_apporteur_affaire, presta.Id_collaborateur, presta.Id_centre_affectation, presta.Id_etape_facturation, presta.Id_etat_prestation, presta.Id_societe, presta.Id_offre, presta.Id_panier, presta.Id_portefeuille, presta.Id_rythme_facturation, presta.Id_zone_couverture_commerciale, presta.Id_tva, presta.Id_condition_achat, presta.Id_contenu, presta.Code_operation_commerciale, presta.Compte_vente, presta.Numero_panier, presta.Numero_facture, presta.Reference, presta.Date_facturation, presta.Date_debut_diffusion, presta.Date_fin_diffusion, presta.Date_commande_jour, CONVERT(varchar(10), GETDATE(), 23) as dt_maj_dl, presta.Montant_brut, presta.Montant_hors_taxe, presta.Montant_tarif, presta.Montant_achat, presta.Quantite_vendue, presta.Flag_motif_attente, presta.Flag_regularisation FROM FAIT_APUB_PRESTATION_ANALYTIQUE presta INNER JOIN DIM_PANIER_PUB pan ON pan.ID_PANIER = presta.ID_PANIER WHERE presta.Id_societe IN ('B', 'U') AND ((pan.Date_creation) >= 'logday' OR (pan.Date_derniere_modification) >= 'logday')",
+        "primary_key": "Id_prestation_analytique"
+      },
+      "schema": [
+        {"name": "id_prestation_analytique", "type": "int", "nullable": true},
+        {"name": "id_prestation_commerciale", "type": "string", "nullable": true},
+        {"name": "flag_motif_attente", "type": "int", "nullable": true},
+        {"name": "flag_regularisation", "type": "boolean", "nullable": true}
+      ]
+    },
+    {
+      "target_table": "DIM_PANIER_PUB",
+      "snowflake_table": "sispub_dim_panier_pub",
+      "delta": true,
+      "partitioned": true,
+      "queries": {
+        "init": "SELECT Id_panier, ID_SOCIETE, Flag_portefeuille_force, Login_creation, Login_modification, Date_creation, Date_derniere_modification, CONVERT(varchar(10), GETDATE(), 23) as dt_maj_dl, Reference_commande_client, Numero_panier, Id_fonction_application, Id_etat_prestation FROM DIM_PANIER_PUB WHERE Id_societe IN ('B', 'U')",
+        "delta": "SELECT Id_panier, ID_SOCIETE, Flag_portefeuille_force, Login_creation, Login_modification, Date_creation, Date_derniere_modification, CONVERT(varchar(10), GETDATE(), 23) as dt_maj_dl, Reference_commande_client, Numero_panier, Id_fonction_application, Id_etat_prestation FROM DIM_PANIER_PUB WHERE Id_societe IN ('B', 'U') AND ((Date_creation) >= 'logday' OR (Date_derniere_modification) >= 'logday')",
+        "primary_key": "Id_panier"
+      },
+      "schema": [
+        {"name": "id_panier", "type": "string", "nullable": true},
+        {"name": "id_societe", "type": "string", "nullable": true},
+        {"name": "flag_portefeuille_force", "type": "boolean", "nullable": true}
+      ]
+    },
+    {
+      "target_table": "DIM_PORTEFEUILLE_PUB",
+      "snowflake_table": "sispub_dim_portefeuille_pub",
+      "delta": false,
+      "partitioned": false,
+      "query": "SELECT ID_SOCIETE, ID_PORTEFEUILLE, CODE_CENTRE, LIBELLE FROM DIM_PORTEFEUILLE_PUB",
+      "schema": [
+        {"name": "id_societe", "type": "string", "nullable": true},
+        {"name": "id_portefeuille", "type": "string", "nullable": true},
+        {"name": "code_centre", "type": "string", "nullable": true},
+        {"name": "libelle", "type": "string", "nullable": true}
+      ]
+    }
+  ]
+}
